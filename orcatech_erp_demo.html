@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrcaTech ERP - Enterprise Resource Planning System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --sidebar-bg: #1f2937;
+            --sidebar-hover: #374151;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* ============ LOGIN SCREEN ============ */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 48px;
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .login-button:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        .demo-credentials {
+            background: #f0f9ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .demo-credentials strong {
+            color: var(--text-primary);
+        }
+
+        /* ============ MAIN LAYOUT ============ */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .app-container.hidden {
+            display: none;
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 0 24px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu-item {
+            margin: 0;
+        }
+
+        .sidebar-menu-link {
+            display: block;
+            padding: 12px 24px;
+            color: #d1d5db;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sidebar-menu-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+            padding-left: 28px;
+        }
+
+        .sidebar-menu-link.active {
+            background: var(--sidebar-hover);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .navbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .search-bar {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .navbar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--background);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-icon:hover {
+            background: var(--border-color);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            margin-top: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: var(--background);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 8px 0;
+        }
+
+        /* ============ PAGE CONTENT ============ */
+        .page-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* ============ DASHBOARD ============ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        /* ============ TABLES ============ */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--background);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: var(--background);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ============ MODALS ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 32px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* ============ ACTIVITY LIST ============ */
+        .activity-list {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                z-index: 200;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .navbar-toggle {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .sidebar-header {
+                justify-content: space-between;
+            }
+
+            .navbar-left {
+                gap: 12px;
+            }
+
+            .search-bar {
+                max-width: 200px;
+            }
+
+            .search-input {
+                width: 150px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .modal-content {
+                padding: 24px;
+                margin: 16px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .table-actions {
+                flex-wrap: wrap;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .navbar-right {
+                gap: 12px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+        }
+
+        /* ============ CHART STYLES ============ */
+        .simple-bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--primary-color);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 20px;
+        }
+
+        .bar:hover {
+            background: var(--primary-dark);
+            opacity: 0.9;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -24px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -24px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>OrcaTech ERP</h1>
+                <p>Enterprise Resource Planning System</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="demo@orcatech.net" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="login-button">Sign In</button>
+                <div class="demo-credentials">
+                    <strong>Demo Credentials:</strong><br>
+                    Email: demo@orcatech.net<br>
+                    Password: demo123
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div class="app-container" id="appContainer">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">O</div>
+                    <span>OrcaTech</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggleClose">✕</button>
+            </div>
+            <ul class="sidebar-menu" id="sidebarMenu">
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link active" data-page="dashboard">📊 Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="customers">👥 Customers (CRM)</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="sales">📦 Sales Orders</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="products">🏷️ Products</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="inventory">📊 Inventory</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="invoices">💳 Invoices</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="employees">👔 Employees (HR)</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="reports">📈 Reports</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link" data-page="settings">⚙️ Settings</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- NAVBAR -->
+            <nav class="navbar">
+                <div class="navbar-left">
+                    <button class="navbar-toggle" id="sidebarToggle">☰</button>
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search anything..." id="searchInput">
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="navbar-icon" id="notificationBtn">
+                        🔔
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="user-profile" id="userProfileBtn">
+                        <div class="user-avatar">JD</div>
+                        <div class="user-info">
+                            <div class="user-name">John Doe</div>
+                            <div class="user-role">Admin</div>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <button class="dropdown-item">👤 Profile</button>
+                            <button class="dropdown-item">⚙️ Settings</button>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">🚪 Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- DASHBOARD PAGE -->
+                <div class="page active" id="dashboard">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Welcome back, John! Here's your business overview.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Customers</div>
+                            <div class="stat-value">1,248</div>
+                            <div class="stat-change positive">↑ 12% from last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Sales</div>
+                            <div class="stat-value">$487,250</div>
+                            <div class="stat-change positive">↑ 8.5% from last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Orders</div>
+                            <div class="stat-value">3,847</div>
+                            <div class="stat-change positive">↑ 5.2% from last month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Products in Stock</div>
+                            <div class="stat-value">2,156</div>
+                            <div class="stat-change negative">↓ 2.1% from last month</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="chart-card">
+                            <div class="chart-title">Monthly Sales</div>
+                            <div class="simple-bar-chart">
+                                <div class="bar" style="height: 60%;">
+                                    <div class="bar-value">$42K</div>
+                                    <div class="bar-label">Jan</div>
+                                </div>
+                                <div class="bar" style="height: 75%;">
+                                    <div class="bar-value">$52K</div>
+                                    <div class="bar-label">Feb</div>
+                                </div>
+                                <div class="bar" style="height: 85%;">
+                                    <div class="bar-value">$58K</div>
+                                    <div class="bar-label">Mar</div>
+                                </div>
+                                <div class="bar" style="height: 70%;">
+                                    <div class="bar-value">$48K</div>
+                                    <div class="bar-label">Apr</div>
+                                </div>
+                                <div class="bar" style="height: 90%;">
+                                    <div class="bar-value">$62K</div>
+                                    <div class="bar-label">May</div>
+                                </div>
+                                <div class="bar" style="height: 95%;">
+                                    <div class="bar-value">$65K</div>
+                                    <div class="bar-label">Jun</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-list">
+                            <div class="chart-title">Recent Activity</div>
+                            <div class="activity-item">
+                                <div class="activity-icon">📝</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New order #ORD-2024-001</div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">👤</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">New customer registered</div>
+                                    <div class="activity-time">4 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">💳</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Invoice #INV-2024-045 paid</div>
+                                    <div class="activity-time">1 day ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">📦</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Stock updated for Product XYZ</div>
+                                    <div class="activity-time">2 days ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CUSTOMERS PAGE -->
+                <div class="page" id="customers">
+                    <div class="page-header">
+                        <h1 class="page-title">Customers (CRM)</h1>
+                        <p class="page-subtitle">Manage your customer relationships and contacts.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Customer List</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search customers..." id="customerSearch">
+                                <button class="btn btn-primary" id="addCustomerBtn">+ Add Customer</button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Company</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTable">
+                                <tr>
+                                    <td>Alice Johnson</td>
+                                    <td>alice@example.com</td>
+                                    <td>+1 (555) 123-4567</td>
+                                    <td>Tech Corp</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Bob Smith</td>
+                                    <td>bob@example.com</td>
+                                    <td>+1 (555) 234-5678</td>
+                                    <td>Innovation Ltd</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Carol Davis</td>
+                                    <td>carol@example.com</td>
+                                    <td>+1 (555) 345-6789</td>
+                                    <td>Global Solutions</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>David Wilson</td>
+                                    <td>david@example.com</td>
+                                    <td>+1 (555) 456-7890</td>
+                                    <td>Enterprise Inc</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Emma Brown</td>
+                                    <td>emma@example.com</td>
+                                    <td>+1 (555) 567-8901</td>
+                                    <td>Digital Ventures</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Frank Miller</td>
+                                    <td>frank@example.com</td>
+                                    <td>+1 (555) 678-9012</td>
+                                    <td>Future Systems</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Grace Lee</td>
+                                    <td>grace@example.com</td>
+                                    <td>+1 (555) 789-0123</td>
+                                    <td>Smart Industries</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SALES ORDERS PAGE -->
+                <div class="page" id="sales">
+                    <div class="page-header">
+                        <h1 class="page-title">Sales Orders</h1>
+                        <p class="page-subtitle">Track and manage all sales orders.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Sales Orders</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search orders...">
+                                <button class="btn btn-primary">+ New Order</button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#ORD-2024-001</td>
+                                    <td>Alice Johnson</td>
+                                    <td>Laptop Pro</td>
+                                    <td>5</td>
+                                    <td><span class="status-badge status-delivered">Delivered</span></td>
+                                    <td>$7,495</td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-2024-002</td>
+                                    <td>Bob Smith</td>
+                                    <td>Monitor 4K</td>
+                                    <td>10</td>
+                                    <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                                    <td>$4,990</td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-2024-003</td>
+                                    <td>Carol Davis</td>
+                                    <td>Keyboard Mechanical</td>
+                                    <td>20</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                    <td>$1,980</td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-2024-004</td>
+                                    <td>David Wilson</td>
+                                    <td>Mouse Wireless</td>
+                                    <td>15</td>
+                                    <td><span class="status-badge status-delivered">Delivered</span></td>
+                                    <td>$749</td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-2024-005</td>
+                                    <td>Emma Brown</td>
+                                    <td>USB-C Hub</td>
+                                    <td>8</td>
+                                    <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                                    <td>$479</td>
+                                </tr>
+                                <tr>
+                                    <td>#ORD-2024-006</td>
+                                    <td>Frank Miller</td>
+                                    <td>Webcam HD</td>
+                                    <td>12</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                    <td>$1,188</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS PAGE -->
+                <div class="page" id="products">
+                    <div class="page-header">
+                        <h1 class="page-title">Products</h1>
+                        <p class="page-subtitle">Manage your product catalog.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Product Catalog</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search products...">
+                                <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Laptop Pro</td>
+                                    <td>Electronics</td>
+                                    <td>$1,499</td>
+                                    <td>45</td>
+                                </tr>
+                                <tr>
+                                    <td>Monitor 4K</td>
+                                    <td>Electronics</td>
+                                    <td>$499</td>
+                                    <td>120</td>
+                                </tr>
+                                <tr>
+                                    <td>Keyboard Mechanical</td>
+                                    <td>Accessories</td>
+                                    <td>$99</td>
+                                    <td>250</td>
+                                </tr>
+                                <tr>
+                                    <td>Mouse Wireless</td>
+                                    <td>Accessories</td>
+                                    <td>$49.99</td>
+                                    <td>380</td>
+                                </tr>
+                                <tr>
+                                    <td>USB-C Hub</td>
+                                    <td>Accessories</td>
+                                    <td>$59.99</td>
+                                    <td>200</td>
+                                </tr>
+                                <tr>
+                                    <td>Webcam HD</td>
+                                    <td>Electronics</td>
+                                    <td>$99</td>
+                                    <td>160</td>
+                                </tr>
+                                <tr>
+                                    <td>Desk Lamp LED</td>
+                                    <td>Accessories</td>
+                                    <td>$39.99</td>
+                                    <td>300</td>
+                                </tr>
+                                <tr>
+                                    <td>Headphones Wireless</td>
+                                    <td>Electronics</td>
+                                    <td>$199</td>
+                                    <td>95</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- INVENTORY PAGE -->
+                <div class="page" id="inventory">
+                    <div class="page-header">
+                        <h1 class="page-title">Inventory</h1>
+                        <p class="page-subtitle">Monitor stock levels and warehouse status.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Stock Levels</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search inventory...">
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Stock Level</th>
+                                    <th>Warehouse</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Laptop Pro</td>
+                                    <td>45</td>
+                                    <td>Main Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Monitor 4K</td>
+                                    <td>120</td>
+                                    <td>Main Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Keyboard Mechanical</td>
+                                    <td>250</td>
+                                    <td>Secondary Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mouse Wireless</td>
+                                    <td>8</td>
+                                    <td>Main Warehouse</td>
+                                    <td><span class="status-badge status-low">Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td>USB-C Hub</td>
+                                    <td>200</td>
+                                    <td>Main Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Webcam HD</td>
+                                    <td>3</td>
+                                    <td>Secondary Warehouse</td>
+                                    <td><span class="status-badge status-low">Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Desk Lamp LED</td>
+                                    <td>300</td>
+                                    <td>Main Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Headphones Wireless</td>
+                                    <td>95</td>
+                                    <td>Secondary Warehouse</td>
+                                    <td><span class="status-badge status-ok">OK</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- INVOICES PAGE -->
+                <div class="page" id="invoices">
+                    <div class="page-header">
+                        <h1 class="page-title">Invoices</h1>
+                        <p class="page-subtitle">Manage invoices and billing.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Invoice List</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search invoices...">
+                                <button class="btn btn-primary">+ Create Invoice</button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Invoice ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#INV-2024-001</td>
+                                    <td>Alice Johnson</td>
+                                    <td>$7,495</td>
+                                    <td>2024-03-10</td>
+                                    <td><span class="status-badge status-paid">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-2024-002</td>
+                                    <td>Bob Smith</td>
+                                    <td>$4,990</td>
+                                    <td>2024-03-11</td>
+                                    <td><span class="status-badge status-paid">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-2024-003</td>
+                                    <td>Carol Davis</td>
+                                    <td>$1,980</td>
+                                    <td>2024-03-12</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-2024-004</td>
+                                    <td>David Wilson</td>
+                                    <td>$749</td>
+                                    <td>2024-03-13</td>
+                                    <td><span class="status-badge status-paid">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-2024-005</td>
+                                    <td>Emma Brown</td>
+                                    <td>$479</td>
+                                    <td>2024-03-14</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-2024-006</td>
+                                    <td>Frank Miller</td>
+                                    <td>$1,188</td>
+                                    <td>2024-03-15</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- EMPLOYEES PAGE -->
+                <div class="page" id="employees">
+                    <div class="page-header">
+                        <h1 class="page-title">Employees (HR)</h1>
+                        <p class="page-subtitle">Manage your workforce and HR information.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">Employee Directory</div>
+                            <div class="table-actions">
+                                <input type="text" class="search-input" placeholder="Search employees...">
+                                <button class="btn btn-primary">+ Add Employee</button>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee Name</th>
+                                    <th>Position</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>John Doe</td>
+                                    <td>System Administrator</td>
+                                    <td>IT</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Sarah Johnson</td>
+                                    <td>Sales Manager</td>
+                                    <td>Sales</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Michael Chen</td>
+                                    <td>Software Developer</td>
+                                    <td>IT</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Jennifer Lee</td>
+                                    <td>HR Manager</td>
+                                    <td>Human Resources</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Robert Martinez</td>
+                                    <td>Warehouse Manager</td>
+                                    <td>Operations</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Lisa Anderson</td>
+                                    <td>Finance Manager</td>
+                                    <td>Finance</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>David Thompson</td>
+                                    <td>Customer Support</td>
+                                    <td>Support</td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REPORTS PAGE -->
+                <div class="page" id="reports">
+                    <div class="page-header">
+                        <h1 class="page-title">Reports</h1>
+                        <p class="page-subtitle">Business intelligence and analytics.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Q1 Sales</div>
+                            <div class="stat-value">$487,250</div>
+                            <div class="stat-change positive">↑ 15% YoY</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Average Order Value</div>
+                            <div class="stat-value">$1,265</div>
+                            <div class="stat-change positive">↑ 8% YoY</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Customer Retention</div>
+                            <div class="stat-value">92%</div>
+                            <div class="stat-change positive">↑ 3% YoY</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Inventory Turnover</div>
+                            <div class="stat-value">4.2x</div>
+                            <div class="stat-change negative">↓ 0.5x YoY</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-title">Quarterly Sales Trend</div>
+                        <div class="simple-bar-chart">
+                            <div class="bar" style="height: 70%;">
+                                <div class="bar-value">$340K</div>
+                                <div class="bar-label">Q1 2023</div>
+                            </div>
+                            <div class="bar" style="height: 65%;">
+                                <div class="bar-value">$310K</div>
+                                <div class="bar-label">Q2 2023</div>
+                            </div>
+                            <div class="bar" style="height: 75%;">
+                                <div class="bar-value">$360K</div>
+                                <div class="bar-label">Q3 2023</div>
+                            </div>
+                            <div class="bar" style="height: 85%;">
+                                <div class="bar-value">$410K</div>
+                                <div class="bar-label">Q4 2023</div>
+                            </div>
+                            <div class="bar" style="height: 100%;">
+                                <div class="bar-value">$487K</div>
+                                <div class="bar-label">Q1 2024</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PAGE -->
+                <div class="page" id="settings">
+                    <div class="page-header">
+                        <h1 class="page-title">Settings</h1>
+                        <p class="page-subtitle">Configure your system preferences.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="table-title">System Configuration</div>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div class="form-group">
+                                <label>Company Name</label>
+                                <input type="text" value="OrcaTech Inc." readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" value="admin@orcatech.net" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>System Version</label>
+                                <input type="text" value="OrcaTech ERP v2.4.1" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Database Status</label>
+                                <input type="text" value="Connected ✓" readonly style="color: var(--success);">
+                            </div>
+                            <div style="margin-top: 24px;">
+                                <button class="btn btn-primary">Save Changes</button>
+                                <button class="btn btn-secondary" style="margin-left: 12px;">Reset to Defaults</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Customer Modal -->
+    <div class="modal" id="addCustomerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Customer</h2>
+                <button class="modal-close" onclick="closeModal('addCustomerModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" placeholder="Enter customer name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="customer@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label>Company</label>
+                    <input type="text" placeholder="Company name">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                        <option>Pending</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addCustomerModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Product</h2>
+                <button class="modal-close" onclick="closeModal('addProductModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" placeholder="Enter product name">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select>
+                        <option>Electronics</option>
+                        <option>Accessories</option>
+                        <option>Software</option>
+                        <option>Services</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea placeholder="Product description" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ LOGIN FUNCTIONALITY ============
+        const loginForm = document.getElementById('loginForm');
+        const loginContainer = document.getElementById('loginContainer');
+        const appContainer = document.getElementById('appContainer');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (email === 'demo@orcatech.net' && password === 'demo123') {
+                loginContainer.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                initializeApp();
+            } else {
+                alert('Invalid credentials. Please use:\nEmail: demo@orcatech.net\nPassword: demo123');
+            }
+        });
+
+        // ============ SIDEBAR NAVIGATION ============
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu-link');
+        const pages = document.querySelectorAll('.page');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarToggleClose = document.getElementById('sidebarToggleClose');
+
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                showPage(pageId);
+                
+                // Remove active class from all links
+                sidebarLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('collapsed');
+                }
+            });
+        });
+
+        function showPage(pageId) {
+            pages.forEach(page => page.classList.remove('active'));
+            const page = document.getElementById(pageId);
+            if (page) {
+                page.classList.add('active');
+            }
+        }
+
+        // Sidebar toggle
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+        });
+
+        sidebarToggleClose.addEventListener('click', () => {
+            sidebar.classList.add('collapsed');
+        });
+
+        // Close sidebar when clicking outside
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                    sidebar.classList.add('collapsed');
+                }
+            }
+        });
+
+        // ============ USER PROFILE DROPDOWN ============
+        const userProfileBtn = document.getElementById('userProfileBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        userProfileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!userProfileBtn.contains(e.target)) {
+                userDropdown.classList.remove('active');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            loginContainer.classList.remove('hidden');
+            appContainer.classList.add('hidden');
+            loginForm.reset();
+            userDropdown.classList.remove('active');
+        });
+
+        // ============ MODAL FUNCTIONS ============
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // ============ BUTTON HANDLERS ============
+        document.getElementById('addCustomerBtn').addEventListener('click', () => {
+            openModal('addCustomerModal');
+        });
+
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            openModal('addProductModal');
+        });
+
+        function addCustomer() {
+            alert('Customer added successfully!');
+            closeModal('addCustomerModal');
+        }
+
+        function addProduct() {
+            alert('Product added successfully!');
+            closeModal('addProductModal');
+        }
+
+        // ============ SEARCH FUNCTIONALITY ============
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            console.log('Searching for:', searchTerm);
+        });
+
+        // ============ NOTIFICATIONS ============
+        const notificationBtn = document.getElementById('notificationBtn');
+        notificationBtn.addEventListener('click', () => {
+            alert('You have 3 new notifications:\n\n1. Order #ORD-2024-001 shipped\n2. Invoice #INV-2024-045 paid\n3. New customer registered');
+        });
+
+        // ============ INITIALIZE APP ============
+        function initializeApp() {
+            console.log('OrcaTech ERP System initialized');
+            showPage('dashboard');
+        }
+
+        // Handle window resize for responsive sidebar
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('collapsed');
+            }
+        });
+    </script>
+</body>
+</html>
